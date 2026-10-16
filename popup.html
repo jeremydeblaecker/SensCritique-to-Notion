@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+  body {
+    width: 260px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    padding: 16px;
+    color: #16161a;
+  }
+  h1 {
+    font-size: 15px;
+    margin: 0 0 8px;
+  }
+  p {
+    font-size: 12.5px;
+    color: #555;
+    line-height: 1.5;
+    margin: 0 0 12px;
+  }
+  .status {
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .ok { background: #e7f7ee; color: #1a8f4c; }
+  .warn { background: #fff6df; color: #9a6b00; }
+  button {
+    width: 100%;
+    background: #ffc700;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:hover { background: #ffd633; }
+</style>
+</head>
+<body>
+  <h1>🎬 SensCritique → Notion</h1>
+  <div id="status" class="status warn">Vérification…</div>
+  <p>Va sur une fiche film ou série SensCritique et clique sur le bouton 🎬/📺 flottant pour l’ajouter à la bonne base Notion.</p>
+  <button id="openOptions">Ouvrir les réglages</button>
+  <script src="popup.js"></script>
+</body>
+</html>

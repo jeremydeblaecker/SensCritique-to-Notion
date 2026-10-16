@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>SensCritique → Notion — Configuration (Firefox)</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    max-width: 560px;
+    margin: 40px auto;
+    padding: 0 20px;
+    color: #16161a;
+  }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  p.lead { color: #666; font-size: 14px; margin-top: 0; }
+  .step {
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .step h2 {
+    font-size: 14px;
+    margin: 0 0 6px;
+  }
+  .step p, .step ol { font-size: 13px; color: #444; line-height: 1.5; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 13px;
+  }
+  button {
+    margin-top: 18px;
+    background: #ffc700;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:hover { background: #ffd633; }
+  #status { display:block; margin-top:12px; font-size:13px; line-height:1.45; }
+  #status.ok { color:#1a8f4c; }
+  #status.error { color:#b42318; }
+  button.secondary { background:#eee; margin-left:8px; }
+  button:disabled { opacity:.6; cursor:default; }
+  .toggle { display:flex; align-items:flex-start; gap:8px; margin-top:18px; font-size:13px; }
+  .toggle input { margin-top:2px; }
+  a { color: #0b6bcb; }
+  code {
+    background: #eee;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <h1>🎬 SensCritique → Notion</h1>
+  <p class="lead">Configure la connexion à tes bases Notion « 🎥 Films » et « 📺 Séries » une seule fois.</p>
+
+  <div class="step">
+    <h2>1. Crée une intégration Notion</h2>
+    <p>
+      Va sur <a href="https://www.notion.so/my-integrations" target="_blank">notion.so/my-integrations</a>,
+      clique sur « New integration », donne-lui un nom (ex. « SensCritique »),
+      puis copie le <strong>token secret</strong> (il commence par <code>ntn_</code> ou <code>secret_</code>).
+    </p>
+  </div>
+
+  <div class="step">
+    <h2>2. Partage tes bases « 🎥 Films » et « 📺 Séries » avec l'intégration</h2>
+    <p>
+      Ouvre chacune des bases Notion Films et Séries → menu <code>•••</code> en haut à droite →
+      <strong>Connexions</strong> → cherche et ajoute l'intégration créée à l'étape 1.
+    </p>
+  </div>
+
+  <label for="token">Token secret de l'intégration Notion</label>
+  <input type="password" id="token" placeholder="ntn_...">
+
+  <label for="dbid">ID de la base « 🎥 Films »</label>
+  <input type="text" id="dbid" placeholder="228ff5b77c814338a282f52c633e3f88">
+
+  <label for="seriesDbid">ID de la base « 📺 Séries »</label>
+  <input type="text" id="seriesDbid" placeholder="af78fe2225d040d4a2e50aa2a38e0925">
+  <p class="lead" style="margin-top:6px;">
+    Les deux IDs sont pré-remplis avec tes bases actuelles. Modifie-les uniquement si tu changes de base.
+  </p>
+
+  <label class="toggle">
+    <input type="checkbox" id="quickAdd">
+    <span><strong>Ajout rapide</strong><br><span class="lead">Un clic sur le bouton 🎬/📺 enregistre directement un nouveau film ou une nouvelle série avec les valeurs détectées. Si le film existe déjà, le formulaire reste affiché afin d’éviter un revisionnage accidentel.</span></span>
+  </label>
+
+  <div>
+    <button id="save">Enregistrer</button>
+    <button id="test" class="secondary">Tester la connexion</button>
+    <span id="status"></span>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
