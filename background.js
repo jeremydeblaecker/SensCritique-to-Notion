@@ -192,22 +192,15 @@ async function saveToNotion(data) {
   const mediaType = data.mediaType === "series" ? "series" : "film";
   const databaseId = databaseIdFor(mediaType, settings);
   const schema = await getDatabaseSchema(databaseId);
-  const useAfficheProperty = hasFilesProperty(schema, "Affiche");
   const existing = data.existingPageId ? { id: data.existingPageId, url: data.existingPageUrl || "" } : await findExisting(data);
 
   if (existing) {
     const patchBody = { properties: buildProperties(data, true, schema) };
-    if (data.poster && !useAfficheProperty) {
-      patchBody.cover = { type: "external", external: { url: data.poster } };
-    }
     const updated = await notionFetch(`/pages/${existing.id}`, { method: "PATCH", body: JSON.stringify(patchBody) });
     return { action: "updated", page: updated, url: updated.url || existing.url || "" };
   }
 
   const body = { parent: { database_id: databaseId }, properties: buildProperties(data, false, schema) };
-  if (data.poster && !useAfficheProperty) {
-    body.cover = { type: "external", external: { url: data.poster } };
-  }
   const children = sourceLinkChildren(data.sourceUrl);
   if (children) body.children = children;
   const created = await notionFetch("/pages", { method: "POST", body: JSON.stringify(body) });
