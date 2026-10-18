@@ -11,8 +11,8 @@ L'extension détecte les informations présentes sur les fiches SensCritique, v�
 - détection et mise à jour d'un contenu déjà présent ;
 - prise en charge des contenus vus ou à voir ;
 - récupération des principales métadonnées disponibles ;
-- ajout de l'affiche comme propriété `Affiche` si la base utilise un champ de type `files` ;
-- utilisation de l'affiche comme couverture Notion sinon ;
+- ajout de l'affiche dans la propriété Notion `Affiche` lorsqu'elle est de type `files` ;
+- aucune couverture de page Notion n'est ajoutée automatiquement ;
 - ajout d'un lien vers la fiche SensCritique ;
 - vérification de la compatibilité du schéma des bases Notion ;
 - configuration séparée des bases Films et Séries ;
@@ -78,7 +78,7 @@ Utilisez ensuite **Tester la connexion**. L'extension vérifie :
 - l'accès aux deux bases ;
 - la présence des propriétés attendues ;
 - leur type Notion ;
-- la présence éventuelle d'une propriété `Affiche`.
+- la présence éventuelle d'une propriété `Affiche` de type `files`.
 
 Les identifiants de bases peuvent être saisis avec ou sans tirets.
 
