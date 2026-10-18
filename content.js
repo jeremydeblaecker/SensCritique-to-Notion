@@ -447,8 +447,8 @@
 
     if (!values.watched) {
       if (data.mediaType === "series") {
-        // « Envie de voir » est représenté uniquement par Vu = false afin de ne pas
-        // ajouter une nouvelle option à la propriété Statut de la base Séries.
+        // Une série non vue peut désormais conserver un statut explicite
+        // comme « À voir » ou « À venir » dans la base Notion.
         values.lastEpisode = "";
       } else {
         values.watchDate = "";
@@ -494,7 +494,7 @@
           ${data.mediaType === "series" ? `
             <div class="sc2n-row"><label>Année<input type="number" name="year" value="${escapeAttr(data.year)}" min="1880" max="2100"></label><label>Nbr de saison<input type="text" name="seasonCount" value="${escapeAttr(data.seasonCount)}" placeholder="2 saisons"></label></div>
             <label>Dernier épisode vu<input type="text" name="lastEpisode" value="${escapeAttr(data.lastEpisode)}" placeholder="S02E06"></label>
-            <label>Statut<select name="status"><option value="">— Aucun —</option><option value="En cours">En cours</option><option value="À jour">À jour</option><option value="Fini">Fini</option></select></label>
+            <label>Statut<select name="status"><option value="">— Aucun —</option><option value="À voir">À voir</option><option value="À venir">À venir</option><option value="En cours">En cours</option><option value="À jour">À jour</option><option value="Fini">Fini</option></select></label>
           ` : `
             <div class="sc2n-row"><label>Année<input type="number" name="year" value="${escapeAttr(data.year)}" min="1880" max="2100"></label><label>Date de sortie<input type="date" name="releaseDate" value="${escapeAttr(data.releaseDate)}"></label></div>
           `}
