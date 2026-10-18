@@ -44,7 +44,7 @@ L'extension peut renseigner les propriétés suivantes lorsqu'elles existent dan
 - `Nbr de saison` ;
 - `Dernier épisode vu` ;
 - `Note` ;
-- `Statut` ;
+- `Statut` (`À voir`, `À venir`, `En cours`, `À jour`, `Fini`) ;
 - `Vu` ;
 - `Affiche` en option.
 
