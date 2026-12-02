@@ -38,6 +38,7 @@ browser.runtime.onMessage.addListener((message) => {
 
   const handlers = {
     SAVE_TO_NOTION: () => saveToNotion(message.payload),
+    SYNC_METADATA: () => syncMetadata(message.payload),
     CHECK_EXISTING: () => findExisting(message.payload),
     TEST_NOTION_CONNECTION: () => testNotionConnection(),
   };
@@ -198,6 +199,74 @@ async function saveToNotion(data) {
   const body = { parent: { database_id: databaseId }, properties: buildProperties(data, false, schema) };
   const created = await notionFetch("/pages", { method: "POST", body: JSON.stringify(body) });
   return { action: "created", page: created, url: created.url || "" };
+}
+
+
+function metadataFields(data, schema) {
+  const film = data.mediaType !== "series";
+  const fields = {};
+  const addField = (name, type, value) => {
+    if (schema?.properties?.[name]?.type === type && value) fields[name] = value;
+  };
+  const originalTitle = String(data.originalTitle || "").trim();
+  if (originalTitle && originalTitle !== String(data.title || "").trim()) {
+    addField(film ? "Titre originel" : "Nom originel", "rich_text", {
+      rich_text: [{ text: { content: originalTitle.slice(0, 2000) } }],
+    });
+  }
+  const directors = String(data.director || "").split(",").map((name) => name.trim()).filter(Boolean).slice(0, 20);
+  if (directors.length) addField("Réalisateur", "multi_select", { multi_select: directors.map((name) => ({ name })) });
+  const year = String(data.year || "").trim();
+  if (/^(18|19|20)\d{2}$/.test(year)) {
+    addField(film ? "Année" : "Date", "select", { select: { name: year } });
+  }
+  if (film) {
+    const date = String(data.releaseDate || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) addField("Date de sortie", "date", { date: { start: date } });
+  } else {
+    const seasons = String(data.seasonCount || "").trim();
+    if (/^\d+ saisons?$/.test(seasons)) addField("Nbr de saison", "select", { select: { name: seasons } });
+  }
+  const poster = String(data.poster || "").trim();
+  if (/^https:\/\//i.test(poster) && hasFilesProperty(schema, "Affiche")) {
+    addField("Affiche", "files", buildExternalFileValue(poster));
+  }
+  return fields;
+}
+
+function metadataValueEquals(current, next) {
+  if (!current || current.type !== Object.keys(next)[0]) return false;
+  if (next.select) return current.select?.name === next.select.name;
+  if (next.date) return current.date?.start === next.date.start;
+  if (next.rich_text) return (current.rich_text || []).map((r) => r.plain_text || r.text?.content || "").join("") === next.rich_text.map((r) => r.text.content).join("");
+  if (next.multi_select) return JSON.stringify((current.multi_select || []).map((x) => x.name)) === JSON.stringify(next.multi_select.map((x) => x.name));
+  if (next.files) return current.files?.length === 1 && current.files[0]?.type === "external" && current.files[0]?.external?.url === next.files[0].external.url;
+  return false;
+}
+
+// Cette action ne touche jamais aux propriétés personnelles (note, Vu, statut, épisodes vus, visionnages).
+// Elle ne crée pas de fiche et n'écrase pas les champs quand SensCritique n'expose aucune valeur.
+async function syncMetadata(data) {
+  if (!data?.title?.trim()) throw new Error("Impossible de resynchroniser une fiche sans titre.");
+  const settings = await getSettings();
+  const mediaType = data.mediaType === "series" ? "series" : "film";
+  const databaseId = databaseIdFor(mediaType, settings);
+  const existing = await findExisting({ title: data.title, year: data.year, mediaType });
+  if (!existing) throw new Error("Fiche introuvable dans Notion : aucune page n'a été créée ni modifiée.");
+  const [schema, page] = await Promise.all([
+    getDatabaseSchema(databaseId),
+    notionFetch(`/pages/${existing.id}`, { method: "GET" }),
+  ]);
+  if (page.archived || page.in_trash) throw new Error("Cette fiche Notion est archivée.");
+  if (page.parent?.type === "database_id" && page.parent.database_id?.replace(/-/g, "") !== databaseId) {
+    throw new Error("La fiche trouvée n'appartient pas à la base Notion attendue.");
+  }
+  const extracted = metadataFields({ ...data, mediaType }, schema);
+  const properties = Object.fromEntries(Object.entries(extracted).filter(([name, value]) => !metadataValueEquals(page.properties?.[name], value)));
+  const fields = Object.keys(properties);
+  if (!fields.length) return { action: "unchanged", url: page.url || existing.url || "", fields };
+  const updated = await notionFetch(`/pages/${existing.id}`, { method: "PATCH", body: JSON.stringify({ properties }) });
+  return { action: "synced", url: updated.url || existing.url || "", fields };
 }
 
 async function inspectDatabase(databaseId, expected) {
