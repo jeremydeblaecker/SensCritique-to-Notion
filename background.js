@@ -181,11 +181,6 @@ async function findExisting(data) {
   return candidates.length === 1 ? candidates[0] : null;
 }
 
-function sourceLinkChildren(sourceUrl) {
-  if (!sourceUrl) return undefined;
-  return [{ object: "block", type: "paragraph", paragraph: { rich_text: [{ type: "text", text: { content: "Voir sur SensCritique", link: { url: sourceUrl } } }] } }];
-}
-
 async function saveToNotion(data) {
   if (!data?.title?.trim()) throw new Error("Le titre est obligatoire.");
   const settings = await getSettings();
@@ -201,8 +196,6 @@ async function saveToNotion(data) {
   }
 
   const body = { parent: { database_id: databaseId }, properties: buildProperties(data, false, schema) };
-  const children = sourceLinkChildren(data.sourceUrl);
-  if (children) body.children = children;
   const created = await notionFetch("/pages", { method: "POST", body: JSON.stringify(body) });
   return { action: "created", page: created, url: created.url || "" };
 }
