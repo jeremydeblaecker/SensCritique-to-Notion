@@ -421,6 +421,7 @@
 .sc2n-rewatch { padding:9px 10px; border:1px dashed #d7d7d7; border-radius:8px; background:#fafafa; }
 .sc2n-footer { padding:12px 16px 16px; display:flex; flex-direction:column; gap:8px; border-top:1px solid #f0f0f0; }
 .sc2n-actions { display:flex; gap:8px; }
+.sc2n-sync { border:1px solid #d5d5d5; border-radius:8px; padding:9px 12px; font-size:13px; font-weight:700; cursor:pointer; background:#fff; color:#16161a; width:100%; } .sc2n-sync:hover { background:#f6f6f6; } .sc2n-sync:disabled { opacity:.6; cursor:default; } .sc2n-sync[hidden] { display:none; }
 .sc2n-save,.sc2n-open { flex:1; border:none; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:700; cursor:pointer; }
 .sc2n-save { background:#ffc700; color:#16161a; } .sc2n-save:hover{background:#ffd633}.sc2n-save:disabled{opacity:.6;cursor:default}
 .sc2n-open { background:#eee; color:#16161a; } .sc2n-open[hidden]{display:none}
@@ -507,7 +508,7 @@
             <label class="sc2n-checkbox sc2n-rewatch" hidden><input type="checkbox" name="rewatch">Compter comme un nouveau visionnage <span class="sc2n-hint">(+1 et date = aujourd'hui)</span></label>
           `}
         </div>
-        <div class="sc2n-footer"><span class="sc2n-status"></span><div class="sc2n-actions"><button class="sc2n-save">Enregistrer dans Notion</button><button class="sc2n-open" hidden>Ouvrir dans Notion</button></div></div>
+        <div class="sc2n-footer"><span class="sc2n-status" role="status" aria-live="polite"></span><button class="sc2n-sync" type="button" hidden>↻ Resynchroniser les métadonnées</button><div class="sc2n-actions"><button class="sc2n-save">Enregistrer dans Notion</button><button class="sc2n-open" hidden>Ouvrir dans Notion</button></div></div>
       </div>`;
     shadow.appendChild(wrap);
 
@@ -516,6 +517,7 @@
     const panel = wrap.querySelector(".sc2n-panel");
     const closeBtn = wrap.querySelector(".sc2n-close");
     const saveBtn = wrap.querySelector(".sc2n-save");
+    const syncBtn = wrap.querySelector(".sc2n-sync");
     const openBtn = wrap.querySelector(".sc2n-open");
     const status = wrap.querySelector(".sc2n-status");
     const existingBox = wrap.querySelector(".sc2n-existing");
@@ -552,6 +554,7 @@
     function applyExisting(found) {
       existing = found;
       existingChecked = true;
+      syncBtn.hidden = !found;
       if (!found) return;
 
       badge.hidden = false;
@@ -630,6 +633,7 @@
             ? { id: result.page.id, url: lastNotionUrl, status: payload.status || "", watched: payload.watched }
             : { id: result.page.id, url: lastNotionUrl, watchCount: Number(payload.watchCount) || 0, watched: payload.watched };
           if (rewatchBox) rewatchBox.hidden = data.mediaType === "series";
+          syncBtn.hidden = false;
           existingBox.hidden = false;
           headerTitle.textContent = data.mediaType === "series" ? "Mettre à jour la série" : "Mettre à jour dans Notion";
           saveBtn.textContent = "Mettre à jour";
@@ -676,6 +680,40 @@
 
     panel.querySelector('[name="viewingState"]')?.addEventListener("change", syncViewingState);
     syncViewingState();
+
+    syncBtn.addEventListener("click", async () => {
+      if (!existing) {
+        status.textContent = "Cette fiche n'existe pas dans Notion.";
+        status.className = "sc2n-status sc2n-error";
+        return;
+      }
+      syncBtn.disabled = true;
+      saveBtn.disabled = true;
+      fab.disabled = true;
+      status.textContent = "Resynchronisation des métadonnées…";
+      status.className = "sc2n-status";
+      try {
+        // On utilise les valeurs extraites, jamais celles du formulaire (notes, statut ou visionnages).
+        const result = await send("SYNC_METADATA", {
+          mediaType: data.mediaType, title: data.title, year: data.year,
+          originalTitle: data.originalTitle, director: data.director,
+          releaseDate: data.releaseDate, seasonCount: data.seasonCount, poster: data.poster,
+        });
+        lastNotionUrl = result.url || lastNotionUrl;
+        openBtn.hidden = !lastNotionUrl;
+        status.textContent = result.action === "unchanged"
+          ? "✅ Métadonnées déjà à jour. Données personnelles conservées."
+          : `✅ Métadonnées mises à jour : ${result.fields.join(", ")}. Données personnelles conservées.`;
+        status.className = "sc2n-status sc2n-success";
+      } catch (e) {
+        status.textContent = `❌ ${e.message}`;
+        status.className = "sc2n-status sc2n-error";
+      } finally {
+        syncBtn.disabled = false;
+        saveBtn.disabled = false;
+        fab.disabled = false;
+      }
+    });
 
     closeBtn.addEventListener("click", () => (panel.hidden = true));
     saveBtn.addEventListener("click", async () => {
