@@ -9,6 +9,7 @@ L'extension détecte les informations présentes sur les fiches SensCritique, v�
 - ajout de films depuis SensCritique vers une base Notion ;
 - ajout de séries vers une base Notion distincte ;
 - détection et mise à jour d'un contenu déjà présent ;
+- **resynchronisation intelligente** d'une fiche existante : mise à jour des seules métadonnées présentes et modifiées, sans modifier la note, le statut, l'état Vu, les épisodes suivis, les dates ni le nombre de visionnages ;
 - prise en charge des contenus vus ou à voir ;
 - récupération des principales métadonnées disponibles ;
 - ajout de l'affiche dans la propriété Notion `Affiche` lorsqu'elle est de type `files` ;
@@ -89,6 +90,21 @@ Les identifiants de bases peuvent être saisis avec ou sans tirets.
 3. Utilisez l'interface de l'extension pour l'ajouter à Notion.
 4. Si une entrée portant le même titre existe déjà, l'extension cherche à l'identifier précisément, notamment grâce à l'année.
 5. L'entrée est ensuite créée ou mise à jour dans la base appropriée.
+
+### Resynchronisation intelligente (v1.3.0)
+
+Sur une fiche **déjà présente dans Notion**, ouvrez le panneau de l'extension et cliquez sur **↻ Resynchroniser les métadonnées**.
+
+- Films : titre originel, réalisateur, année, date de sortie, affiche HD (si la propriété `Affiche` existe).
+- Séries : nom originel, réalisateur, année, nombre de saisons, affiche HD (si `Affiche` existe).
+- Les propriétés personnelles restent inchangées : `Note`, `Vu`, `Statut`, `Dernier épisode vu`, `Date de visionnage` et `Nbr de visionnage`.
+- Les valeurs non renseignées par SensCritique sont ignorées, pour éviter d'effacer des données Notion.
+- Seules les métadonnées réellement différentes sont envoyées ; aucun doublon ni nouvelle fiche n'est créé.
+- Aucun changement de schéma Notion ni ajout automatique de lien, de couverture ou d'icône.
+- Le titre principal n'est pas renommé pendant la resynchronisation.
+
+Le bouton apparaît uniquement lorsqu'une fiche correspondante est identifiée dans Notion (titre et année). Si aucune correspondance n'est trouvée, la resynchronisation n'est pas proposée. Elle agit uniquement sur la fiche SensCritique actuellement ouverte : il n'y a pas de synchronisation automatique en arrière-plan.
+
 
 ## Permissions
 
