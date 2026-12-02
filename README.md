@@ -13,7 +13,7 @@ L'extension détecte les informations présentes sur les fiches SensCritique, v�
 - récupération des principales métadonnées disponibles ;
 - ajout de l'affiche dans la propriété Notion `Affiche` lorsqu'elle est de type `files` ;
 - aucune couverture de page Notion n'est ajoutée automatiquement ;
-- ajout d'un lien vers la fiche SensCritique ;
+- aucune insertion automatique d’un lien « Voir sur SensCritique » dans les pages Notion ;
 - vérification de la compatibilité du schéma des bases Notion ;
 - configuration séparée des bases Films et Séries ;
 - stockage local de la configuration dans Firefox.
