@@ -107,6 +107,18 @@ function buildFilmProperties(data, includeEmpty = false, schema = null) {
     properties["Nbr de visionnage"] = { number: Number.isNaN(n) ? null : Math.max(0, n) };
   }
   if (data.note || includeEmpty) properties.Note = { select: data.note ? { name: data.note } : null };
+  // Champs Films existants dans Notion ; aucune modification du schéma.
+  const saga = String(data.saga || "").trim();
+  if (schema?.properties?.["Saga / Franchise"]?.type === "rich_text" && (saga || includeEmpty)) {
+    properties["Saga / Franchise"] = { rich_text: saga ? [{ text: { content: saga.slice(0, 2000) } }] : [] };
+  }
+  const sagaNumber = String(data.sagaNumber ?? "").trim();
+  if (schema?.properties?.["N° dans la saga"]?.type === "number" && (sagaNumber || includeEmpty)) {
+    if (sagaNumber && !/^[1-9]\\d*$/.test(sagaNumber)) throw new Error("Le numéro dans la saga doit être un entier positif.");
+    const number = sagaNumber ? Number(sagaNumber) : null;
+    if (number !== null && !Number.isSafeInteger(number)) throw new Error("Numéro dans la saga trop grand.");
+    properties["N° dans la saga"] = { number };
+  }
   if (data.poster && hasFilesProperty(schema, "Affiche")) properties.Affiche = buildExternalFileValue(data.poster);
   return properties;
 }
@@ -158,6 +170,7 @@ function pageToExisting(page, mediaType) {
     year: p["Année"]?.select?.name || "", releaseDate: p["Date de sortie"]?.date?.start || "",
     watchDate: p["Date de visionnage"]?.date?.start || "", watchCount: p["Nbr de visionnage"]?.number ?? 0,
     note: p.Note?.select?.name || "", watched: !!p.Vu?.checkbox,
+    saga: plainRichText(p["Saga / Franchise"]), sagaNumber: p["N° dans la saga"]?.number ?? "",
   };
 }
 
