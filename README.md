@@ -34,7 +34,9 @@ L'extension peut renseigner les propriétés suivantes lorsqu'elles existent dan
 - `Nbr de visionnage` ;
 - `Note` ;
 - `Vu` ;
-- `Affiche` en option.
+- `Affiche` en option ;
+- `Saga / Franchise` (texte, facultatif) ;
+- `N° dans la saga` (nombre entier positif, facultatif).
 
 ### Séries
 
@@ -48,6 +50,17 @@ L'extension peut renseigner les propriétés suivantes lorsqu'elles existent dan
 - `Statut` (`À voir`, `À venir`, `En cours`, `À jour`, `Fini`) ;
 - `Vu` ;
 - `Affiche` en option.
+
+## Sagas et franchises (v1.3.1)
+
+Dans le formulaire des **films**, deux champs supplémentaires permettent de renseigner manuellement la saga ou franchise ainsi que la position du film dans celle-ci. Les noms et les types correspondent exactement aux propriétés déjà présentes dans la base Notion Films :
+
+- `Saga / Franchise` — texte ;
+- `N° dans la saga` — nombre.
+
+Lorsqu'un film est déjà présent dans Notion, les valeurs existantes sont préchargées et peuvent être ajustées. Sur création, les deux champs sont facultatifs. Lors d'une mise à jour manuelle, vider un champ efface sa valeur dans Notion. La **resynchronisation intelligente** ne touche jamais à ces champs, afin de préserver les corrections manuelles.
+
+L'extension ne déduit pas automatiquement le numéro d'un film à partir de son titre : cela risquerait de confondre l'ordre de sortie, l'ordre chronologique et les différentes séries d'une même franchise. Aucun changement de schéma n'est nécessaire dans Notion.
 
 ## Prérequis
 
