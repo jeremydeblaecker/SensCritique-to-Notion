@@ -114,7 +114,7 @@ function buildFilmProperties(data, includeEmpty = false, schema = null) {
   }
   const sagaNumber = String(data.sagaNumber ?? "").trim();
   if (schema?.properties?.["N° dans la saga"]?.type === "number" && (sagaNumber || includeEmpty)) {
-    if (sagaNumber && !/^[1-9]\\d*$/.test(sagaNumber)) throw new Error("Le numéro dans la saga doit être un entier positif.");
+    if (sagaNumber && !/^[1-9]\d*$/.test(sagaNumber)) throw new Error("Le numéro dans la saga doit être un entier positif.");
     const number = sagaNumber ? Number(sagaNumber) : null;
     if (number !== null && !Number.isSafeInteger(number)) throw new Error("Numéro dans la saga trop grand.");
     properties["N° dans la saga"] = { number };
