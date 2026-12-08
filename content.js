@@ -498,6 +498,7 @@
             <label>Statut<select name="status"><option value="">— Aucun —</option><option value="À voir">À voir</option><option value="À venir">À venir</option><option value="En cours">En cours</option><option value="À jour">À jour</option><option value="Fini">Fini</option></select></label>
           ` : `
             <div class="sc2n-row"><label>Année<input type="number" name="year" value="${escapeAttr(data.year)}" min="1880" max="2100"></label><label>Date de sortie<input type="date" name="releaseDate" value="${escapeAttr(data.releaseDate)}"></label></div>
+            <div class="sc2n-row"><label>Saga / Franchise<input type="text" name="saga" value="" placeholder="Ex. Le Seigneur des anneaux"></label><label>N° dans la saga<input type="number" name="sagaNumber" value="" min="1" step="1" placeholder="Ex. 2"></label></div>
           `}
           <label>Ma note<select name="note"><option value="">— Pas de note —</option>${STARS.map((s) => `<option value="${s}" ${s === data.note ? "selected" : ""}>${s}</option>`).join("")}</select></label>
           ${data.mediaType === "series" ? `
@@ -582,6 +583,8 @@
         if (found.status) panel.querySelector('[name="status"]').value = found.status;
       } else {
         setIfEmpty("releaseDate", found.releaseDate);
+        setIfEmpty("saga", found.saga);
+        setIfEmpty("sagaNumber", found.sagaNumber);
         panel.querySelector('[name="watchDate"]').value = found.watchDate || todayISO();
         panel.querySelector('[name="watchCount"]').value = found.watchCount ?? 0;
       }
@@ -614,6 +617,15 @@
         return false;
       }
 
+      if (data.mediaType !== "series") {
+        const sagaNumber = String(payload.sagaNumber || "").trim();
+        if (sagaNumber && (!/^[1-9]\d*$/.test(sagaNumber) || !Number.isSafeInteger(Number(sagaNumber)))) {
+          status.textContent = "Le numéro dans la saga doit être un entier positif.";
+          status.className = "sc2n-status sc2n-error";
+          return false;
+        }
+      }
+
       saveBtn.disabled = true;
       fab.disabled = true;
       status.textContent = existing ? "Mise à jour…" : "Enregistrement…";
@@ -631,7 +643,7 @@
         if (!existing && result?.page?.id) {
           existing = data.mediaType === "series"
             ? { id: result.page.id, url: lastNotionUrl, status: payload.status || "", watched: payload.watched }
-            : { id: result.page.id, url: lastNotionUrl, watchCount: Number(payload.watchCount) || 0, watched: payload.watched };
+            : { id: result.page.id, url: lastNotionUrl, watchCount: Number(payload.watchCount) || 0, watched: payload.watched, saga: payload.saga || "", sagaNumber: payload.sagaNumber || "" };
           if (rewatchBox) rewatchBox.hidden = data.mediaType === "series";
           syncBtn.hidden = false;
           existingBox.hidden = false;
@@ -646,6 +658,8 @@
             existingBox.textContent = `✅ Série déjà présente dans Notion${existing.status ? ` · ${existing.status}` : ""}.`;
           } else {
             existing.watchCount = Number(payload.watchCount) || 0;
+            existing.saga = payload.saga || "";
+            existing.sagaNumber = payload.sagaNumber || "";
             existingBox.textContent = `✅ Déjà présent dans Notion${existing.watchCount ? ` · ${existing.watchCount} visionnage${existing.watchCount > 1 ? "s" : ""}` : ""}.`;
           }
         }
